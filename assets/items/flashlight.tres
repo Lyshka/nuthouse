@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "flashlight"
+display_name = "Фонарик"
+description = "Старый фонарик. Без батарейки не светит."
+placeholder_color = Color(0.75, 0.7, 0.2, 1)

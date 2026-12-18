@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/locations/location.gd" id="1_loc"]
+[ext_resource type="Script" path="res://scripts/objects/interactable.gd" id="2_int"]
+[ext_resource type="PackedScene" path="res://scenes/closeups/nightstand_closeup.tscn" id="3_nightstand"]
+[ext_resource type="Resource" path="res://assets/items/flashlight.tres" id="4_flashlight"]
+[ext_resource type="Resource" path="res://assets/items/flashlight_on.tres" id="5_flashlight_on"]
+[ext_resource type="Resource" path="res://assets/items/key.tres" id="6_key"]
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_floor"]
+vertices = PackedVector2Array(230, 670, 1720, 670, 1880, 920, 40, 920)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(230, 670, 1720, 670, 1880, 920, 40, 920)])
+
+[sub_resource type="RectangleShape2D" id="Shape_corner"]
+size = Vector2(300, 420)
+
+[sub_resource type="RectangleShape2D" id="Shape_window"]
+size = Vector2(340, 280)
+
+[sub_resource type="RectangleShape2D" id="Shape_bed"]
+size = Vector2(400, 160)
+
+[sub_resource type="RectangleShape2D" id="Shape_nightstand"]
+size = Vector2(150, 160)
+
+[sub_resource type="RectangleShape2D" id="Shape_desk"]
+size = Vector2(340, 150)
+
+[sub_resource type="RectangleShape2D" id="Shape_flashlight"]
+size = Vector2(130, 90)
+
+[sub_resource type="RectangleShape2D" id="Shape_door"]
+size = Vector2(200, 350)
+
+[node name="Room" type="Node2D"]
+script = ExtResource("1_loc")
+location_name = "Моя комната"
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Wall" type="Polygon2D" parent="Background"]
+color = Color(0.23, 0.2, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 640, 0, 640)
+
+[node name="Floor" type="Polygon2D" parent="Background"]
+color = Color(0.2, 0.15, 0.13, 1)
+polygon = PackedVector2Array(0, 640, 1920, 640, 1920, 1080, 0, 1080)
+
+[node name="Baseboard" type="Polygon2D" parent="Background"]
+color = Color(0.14, 0.11, 0.12, 1)
+polygon = PackedVector2Array(0, 626, 1920, 626, 1920, 644, 0, 644)
+
+[node name="Navigation" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_floor")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="DarkCorner" type="Area2D" parent="Entities"]
+position = Vector2(150, 640)
+script = ExtResource("2_int")
+display_name = "Тёмный угол"
+examine_text = "Там слишком темно. Кажется, оттуда кто-то смотрит."
+required_item = ExtResource("5_flashlight_on")
+consume_required_item = false
+solved_flag = "room_corner_lit"
+use_success_text = "Луч фонарика выхватил из темноты что-то блестящее… Ключ!"
+wrong_item_text = "Сначала нужно чем-то посветить."
+reward_item = ExtResource("6_key")
+solved_examine_text = "Просто угол. Просто пыль. Наверное."
+
+[node name="Visual" type="Polygon2D" parent="Entities/DarkCorner"]
+color = Color(0.04, 0.03, 0.05, 1)
+polygon = PackedVector2Array(-150, -420, 150, -420, 150, 0, -150, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/DarkCorner"]
+position = Vector2(0, -210)
+shape = SubResource("Shape_corner")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/DarkCorner"]
+position = Vector2(180, 60)
+
+[node name="Window" type="Area2D" parent="Entities"]
+position = Vector2(830, 420)
+script = ExtResource("2_int")
+display_name = "Окно"
+examine_text = "За окном ночь. Луна сегодня какая-то слишком большая."
+
+[node name="Visual" type="Polygon2D" parent="Entities/Window"]
+color = Color(0.08, 0.1, 0.2, 1)
+polygon = PackedVector2Array(-170, -280, 170, -280, 170, 0, -170, 0)
+
+[node name="Moon" type="Polygon2D" parent="Entities/Window"]
+color = Color(0.95, 0.93, 0.8, 1)
+polygon = PackedVector2Array(60, -250, 88, -238, 100, -210, 88, -182, 60, -170, 32, -182, 20, -210, 32, -238)
+
+[node name="FrameV" type="Polygon2D" parent="Entities/Window"]
+color = Color(0.3, 0.26, 0.3, 1)
+polygon = PackedVector2Array(-6, -280, 6, -280, 6, 0, -6, 0)
+
+[node name="FrameH" type="Polygon2D" parent="Entities/Window"]
+color = Color(0.3, 0.26, 0.3, 1)
+polygon = PackedVector2Array(-170, -146, 170, -146, 170, -134, -170, -134)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/Window"]
+position = Vector2(0, -140)
+shape = SubResource("Shape_window")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/Window"]
+position = Vector2(0, 330)
+
+[node name="Bed" type="Area2D" parent="Entities"]
+position = Vector2(520, 700)
+script = ExtResource("2_int")
+display_name = "Кровать"
+examine_text = "Моя кровать. Этой ночью я опять почти не спал."
+
+[node name="Visual" type="Polygon2D" parent="Entities/Bed"]
+color = Color(0.42, 0.15, 0.17, 1)
+polygon = PackedVector2Array(-200, -120, 200, -120, 200, 0, -200, 0)
+
+[node name="Pillow" type="Polygon2D" parent="Entities/Bed"]
+color = Color(0.85, 0.82, 0.75, 1)
+polygon = PackedVector2Array(-190, -150, -90, -150, -90, -112, -190, -112)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/Bed"]
+position = Vector2(0, -80)
+shape = SubResource("Shape_bed")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/Bed"]
+position = Vector2(0, 90)
+
+[node name="Nightstand" type="Area2D" parent="Entities"]
+position = Vector2(860, 700)
+script = ExtResource("2_int")
+display_name = "Тумбочка"
+closeup_scene = ExtResource("3_nightstand")
+
+[node name="Visual" type="Polygon2D" parent="Entities/Nightstand"]
+color = Color(0.36, 0.24, 0.15, 1)
+polygon = PackedVector2Array(-70, -150, 70, -150, 70, 0, -70, 0)
+
+[node name="Drawer" type="Polygon2D" parent="Entities/Nightstand"]
+color = Color(0.25, 0.16, 0.1, 1)
+polygon = PackedVector2Array(-58, -130, 58, -130, 58, -80, -58, -80)
+
+[node name="Knob" type="Polygon2D" parent="Entities/Nightstand"]
+color = Color(0.75, 0.65, 0.4, 1)
+polygon = PackedVector2Array(-8, -110, 8, -110, 8, -100, -8, -100)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/Nightstand"]
+position = Vector2(0, -78)
+shape = SubResource("Shape_nightstand")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/Nightstand"]
+position = Vector2(0, 90)
+
+[node name="Desk" type="Area2D" parent="Entities"]
+position = Vector2(1200, 700)
+script = ExtResource("2_int")
+display_name = "Стол"
+examine_text = "Мой стол. Когда-то я за ним рисовал."
+
+[node name="Top" type="Polygon2D" parent="Entities/Desk"]
+color = Color(0.4, 0.28, 0.18, 1)
+polygon = PackedVector2Array(-170, -150, 170, -150, 170, -126, -170, -126)
+
+[node name="LegL" type="Polygon2D" parent="Entities/Desk"]
+color = Color(0.3, 0.2, 0.13, 1)
+polygon = PackedVector2Array(-160, -126, -140, -126, -140, 0, -160, 0)
+
+[node name="LegR" type="Polygon2D" parent="Entities/Desk"]
+color = Color(0.3, 0.2, 0.13, 1)
+polygon = PackedVector2Array(140, -126, 160, -126, 160, 0, 140, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/Desk"]
+position = Vector2(0, -75)
+shape = SubResource("Shape_desk")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/Desk"]
+position = Vector2(0, 90)
+
+[node name="Flashlight" type="Area2D" parent="Entities"]
+position = Vector2(1140, 550)
+script = ExtResource("2_int")
+display_name = "Фонарик"
+pick_priority = 1
+pickup_item = ExtResource("4_flashlight")
+pickup_text = "Фонарик. Батарейки внутри нет."
+
+[node name="Body" type="Polygon2D" parent="Entities/Flashlight"]
+color = Color(0.75, 0.7, 0.2, 1)
+polygon = PackedVector2Array(-40, -20, 20, -20, 20, 0, -40, 0)
+
+[node name="Head" type="Polygon2D" parent="Entities/Flashlight"]
+color = Color(0.55, 0.52, 0.18, 1)
+polygon = PackedVector2Array(20, -28, 42, -28, 42, 6, 20, 6)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/Flashlight"]
+position = Vector2(0, -15)
+shape = SubResource("Shape_flashlight")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/Flashlight"]
+position = Vector2(0, 240)
+
+[node name="Door" type="Area2D" parent="Entities"]
+position = Vector2(1650, 640)
+script = ExtResource("2_int")
+display_name = "Дверь"
+examine_text = "Заперто. Ключ должен быть где-то в комнате."
+required_item = ExtResource("6_key")
+solved_flag = "room_door_unlocked"
+use_success_text = "Ключ провернулся только с третьего раза. Дверь открыта."
+wrong_item_text = "Это не ключ."
+target_location = "res://scenes/locations/corridor.tscn"
+target_spawn = "from_room"
+
+[node name="Frame" type="Polygon2D" parent="Entities/Door"]
+color = Color(0.16, 0.11, 0.09, 1)
+polygon = PackedVector2Array(-110, -355, 110, -355, 110, 0, -110, 0)
+
+[node name="Visual" type="Polygon2D" parent="Entities/Door"]
+color = Color(0.32, 0.21, 0.15, 1)
+polygon = PackedVector2Array(-95, -340, 95, -340, 95, 0, -95, 0)
+
+[node name="Knob" type="Polygon2D" parent="Entities/Door"]
+color = Color(0.75, 0.65, 0.4, 1)
+polygon = PackedVector2Array(58, -178, 74, -178, 74, -162, 58, -162)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/Door"]
+position = Vector2(0, -175)
+shape = SubResource("Shape_door")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/Door"]
+position = Vector2(0, 70)
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(960, 820)
+
+[node name="from_corridor" type="Marker2D" parent="Spawns"]
+position = Vector2(1650, 730)

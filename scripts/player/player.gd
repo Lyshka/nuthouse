@@ -1,0 +1,105 @@
+class_name Player
+extends Node2D
+## Герой. Ходит по полу локации (поиск пути через NavigationServer2D),
+## уменьшается, когда уходит вглубь экрана.
+## Анимация — «перекладка»: тело из частей (ноги, торс, руки, голова), которые поворачиваются.
+## Сейчас движения задаются в коде; когда появится настоящий рисунок героя,
+## заменим части на картинки, а движения можно будет перенести в AnimationPlayer.
+## Точка (0, 0) героя — у него под ногами.
+
+## Герой дошёл до цели (или идти было некуда).
+signal arrived
+
+@export var walk_speed: float = 420.0
+@export var step_frequency: float = 9.0
+@export var arrive_distance: float = 4.0
+
+## Локация, в которой стоит герой (нужна для масштаба по глубине). Ставит Main.
+var location: Location = null
+
+var _path: PackedVector2Array = PackedVector2Array()
+var _path_index: int = 0
+var _anim_time: float = 0.0
+var _walk_blend: float = 0.0
+var _torso_base_y: float = 0.0
+
+@onready var _parts: Node2D = $Parts
+@onready var _torso: Node2D = $Parts/Torso
+@onready var _leg_back: Node2D = $Parts/LegBack
+@onready var _leg_front: Node2D = $Parts/LegFront
+@onready var _arm_back: Node2D = $Parts/Torso/ArmBack
+@onready var _arm_front: Node2D = $Parts/Torso/ArmFront
+
+
+func _ready() -> void:
+	_torso_base_y = _torso.position.y
+
+
+func is_walking() -> bool:
+	return _path_index < _path.size()
+
+
+## Идти к точке. Если точка вне пола — идём к ближайшей точке пола.
+func walk_to(target: Vector2) -> void:
+	var map: RID = get_world_2d().navigation_map
+	if NavigationServer2D.map_get_iteration_id(map) > 0:
+		var destination := NavigationServer2D.map_get_closest_point(map, target)
+		_path = NavigationServer2D.map_get_path(map, global_position, destination, true)
+	else:
+		# Навигация ещё не готова (первый кадр) — идём по прямой.
+		_path = PackedVector2Array([target])
+	_path_index = 0
+	# Пропускаем точки пути, на которых уже стоим.
+	while is_walking() and global_position.distance_to(_path[_path_index]) <= arrive_distance:
+		_path_index += 1
+	if not is_walking():
+		arrived.emit.call_deferred()
+
+
+func stop() -> void:
+	_path = PackedVector2Array()
+	_path_index = 0
+
+
+## Повернуться лицом к точке по горизонтали.
+func face_towards(x: float) -> void:
+	var dx := x - global_position.x
+	if absf(dx) > 5.0:
+		_parts.scale.x = signf(dx)
+
+
+func _process(delta: float) -> void:
+	var depth := location.get_depth_scale(global_position.y) if location != null else 1.0
+	scale = Vector2(depth, depth)
+	if is_walking():
+		_move_along_path(delta, depth)
+	_animate(delta)
+
+
+func _move_along_path(delta: float, depth: float) -> void:
+	var target := _path[_path_index]
+	var step := walk_speed * depth * delta
+	var to_target := target - global_position
+	face_towards(target.x)
+	if to_target.length() <= step:
+		global_position = target
+		_path_index += 1
+		if not is_walking():
+			arrived.emit()
+	else:
+		global_position += to_target.normalized() * step
+
+
+## Процедурная анимация: ноги и руки качаются при ходьбе, в покое — лёгкое дыхание.
+func _animate(delta: float) -> void:
+	var walking := is_walking()
+	_walk_blend = move_toward(_walk_blend, 1.0 if walking else 0.0, delta * 6.0)
+	_anim_time += delta * (step_frequency if walking else 2.0)
+	var swing := sin(_anim_time) * 0.5 * _walk_blend
+	_leg_front.rotation = swing
+	_leg_back.rotation = -swing
+	_arm_front.rotation = -swing * 0.8
+	_arm_back.rotation = swing * 0.8
+	var bob := absf(sin(_anim_time)) * 8.0 * _walk_blend
+	var breath := sin(_anim_time) * 2.0 * (1.0 - _walk_blend)
+	_torso.position.y = _torso_base_y - bob - breath

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+
+[node name="Player" type="Node2D"]
+script = ExtResource("1_player")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+color = Color(0, 0, 0, 0.35)
+polygon = PackedVector2Array(-62, 0, -44, -12, 0, -17, 44, -12, 62, 0, 44, 12, 0, 17, -44, 12)
+
+[node name="Parts" type="Node2D" parent="."]
+
+[node name="LegBack" type="Polygon2D" parent="Parts"]
+position = Vector2(-12, -130)
+color = Color(0.13, 0.13, 0.18, 1)
+polygon = PackedVector2Array(-13, 0, 13, 0, 11, 118, 26, 124, 26, 130, -13, 130)
+
+[node name="LegFront" type="Polygon2D" parent="Parts"]
+position = Vector2(12, -130)
+color = Color(0.18, 0.18, 0.24, 1)
+polygon = PackedVector2Array(-13, 0, 13, 0, 11, 118, 26, 124, 26, 130, -13, 130)
+
+[node name="Torso" type="Polygon2D" parent="Parts"]
+position = Vector2(0, -126)
+color = Color(0.34, 0.4, 0.52, 1)
+polygon = PackedVector2Array(-36, -125, 36, -125, 44, 0, -44, 0)
+
+[node name="ArmBack" type="Polygon2D" parent="Parts/Torso"]
+show_behind_parent = true
+position = Vector2(-26, -112)
+color = Color(0.26, 0.31, 0.41, 1)
+polygon = PackedVector2Array(-11, 0, 11, 0, 9, 96, -9, 96)
+
+[node name="Hand" type="Polygon2D" parent="Parts/Torso/ArmBack"]
+color = Color(0.8, 0.7, 0.63, 1)
+polygon = PackedVector2Array(-9, 96, 9, 96, 10, 112, 0, 118, -10, 112)
+
+[node name="Head" type="Polygon2D" parent="Parts/Torso"]
+position = Vector2(0, -122)
+color = Color(0.93, 0.85, 0.78, 1)
+polygon = PackedVector2Array(-48, -52, -34, -86, 0, -100, 34, -86, 48, -52, 34, -18, 0, -4, -34, -18)
+
+[node name="Hair" type="Polygon2D" parent="Parts/Torso/Head"]
+color = Color(0.17, 0.12, 0.1, 1)
+polygon = PackedVector2Array(-52, -50, -42, -92, 0, -108, 42, -94, 54, -62, 30, -80, 0, -86, -30, -76, -40, -40)
+
+[node name="Eye" type="Polygon2D" parent="Parts/Torso/Head"]
+color = Color(0.08, 0.06, 0.08, 1)
+polygon = PackedVector2Array(18, -58, 24, -64, 30, -58, 24, -50)
+
+[node name="Mouth" type="Polygon2D" parent="Parts/Torso/Head"]
+color = Color(0.45, 0.25, 0.25, 1)
+polygon = PackedVector2Array(14, -28, 32, -30, 32, -26, 14, -25)
+
+[node name="ArmFront" type="Polygon2D" parent="Parts/Torso"]
+position = Vector2(26, -112)
+color = Color(0.38, 0.45, 0.58, 1)
+polygon = PackedVector2Array(-11, 0, 11, 0, 9, 96, -9, 96)
+
+[node name="Hand" type="Polygon2D" parent="Parts/Torso/ArmFront"]
+color = Color(0.93, 0.85, 0.78, 1)
+polygon = PackedVector2Array(-9, 96, 9, 96, 10, 112, 0, 118, -10, 112)

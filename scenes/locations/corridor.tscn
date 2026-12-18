@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/locations/location.gd" id="1_loc"]
+[ext_resource type="Script" path="res://scripts/objects/interactable.gd" id="2_int"]
+
+[sub_resource type="NavigationPolygon" id="NavigationPolygon_floor"]
+vertices = PackedVector2Array(230, 670, 1720, 670, 1880, 920, 40, 920)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(230, 670, 1720, 670, 1880, 920, 40, 920)])
+
+[sub_resource type="RectangleShape2D" id="Shape_door"]
+size = Vector2(200, 350)
+
+[sub_resource type="RectangleShape2D" id="Shape_poster"]
+size = Vector2(220, 280)
+
+[node name="Corridor" type="Node2D"]
+script = ExtResource("1_loc")
+location_name = "Коридор"
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Wall" type="Polygon2D" parent="Background"]
+color = Color(0.3, 0.35, 0.32, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 640, 0, 640)
+
+[node name="Stripe" type="Polygon2D" parent="Background"]
+color = Color(0.42, 0.47, 0.43, 1)
+polygon = PackedVector2Array(0, 470, 1920, 470, 1920, 500, 0, 500)
+
+[node name="Floor" type="Polygon2D" parent="Background"]
+color = Color(0.38, 0.37, 0.35, 1)
+polygon = PackedVector2Array(0, 640, 1920, 640, 1920, 1080, 0, 1080)
+
+[node name="Baseboard" type="Polygon2D" parent="Background"]
+color = Color(0.2, 0.22, 0.2, 1)
+polygon = PackedVector2Array(0, 626, 1920, 626, 1920, 644, 0, 644)
+
+[node name="Navigation" type="NavigationRegion2D" parent="."]
+navigation_polygon = SubResource("NavigationPolygon_floor")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="DoorToRoom" type="Area2D" parent="Entities"]
+position = Vector2(300, 640)
+script = ExtResource("2_int")
+display_name = "Дверь в мою комнату"
+target_location = "res://scenes/locations/room.tscn"
+target_spawn = "from_corridor"
+
+[node name="Frame" type="Polygon2D" parent="Entities/DoorToRoom"]
+color = Color(0.16, 0.11, 0.09, 1)
+polygon = PackedVector2Array(-110, -355, 110, -355, 110, 0, -110, 0)
+
+[node name="Visual" type="Polygon2D" parent="Entities/DoorToRoom"]
+color = Color(0.32, 0.21, 0.15, 1)
+polygon = PackedVector2Array(-95, -340, 95, -340, 95, 0, -95, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/DoorToRoom"]
+position = Vector2(0, -175)
+shape = SubResource("Shape_door")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/DoorToRoom"]
+position = Vector2(0, 70)
+
+[node name="Poster" type="Area2D" parent="Entities"]
+position = Vector2(900, 460)
+script = ExtResource("2_int")
+display_name = "Плакат"
+examine_text = "«Вы не одни». Кто-то дорисовал на плакате глаза. Очень много глаз."
+
+[node name="Visual" type="Polygon2D" parent="Entities/Poster"]
+color = Color(0.82, 0.78, 0.62, 1)
+polygon = PackedVector2Array(-110, -280, 110, -280, 110, 0, -110, 0)
+
+[node name="Eye1" type="Polygon2D" parent="Entities/Poster"]
+color = Color(0.1, 0.08, 0.1, 1)
+polygon = PackedVector2Array(-60, -200, -45, -212, -30, -200, -45, -188)
+
+[node name="Eye2" type="Polygon2D" parent="Entities/Poster"]
+color = Color(0.1, 0.08, 0.1, 1)
+polygon = PackedVector2Array(20, -150, 35, -162, 50, -150, 35, -138)
+
+[node name="Eye3" type="Polygon2D" parent="Entities/Poster"]
+color = Color(0.1, 0.08, 0.1, 1)
+polygon = PackedVector2Array(-30, -80, -15, -92, 0, -80, -15, -68)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/Poster"]
+position = Vector2(0, -140)
+shape = SubResource("Shape_poster")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/Poster"]
+position = Vector2(0, 300)
+
+[node name="FarDoor" type="Area2D" parent="Entities"]
+position = Vector2(1650, 640)
+script = ExtResource("2_int")
+display_name = "Дверь в конце коридора"
+examine_text = "Заперто. Из-за двери тихо играет музыка."
+
+[node name="Frame" type="Polygon2D" parent="Entities/FarDoor"]
+color = Color(0.2, 0.2, 0.2, 1)
+polygon = PackedVector2Array(-110, -355, 110, -355, 110, 0, -110, 0)
+
+[node name="Visual" type="Polygon2D" parent="Entities/FarDoor"]
+color = Color(0.55, 0.57, 0.55, 1)
+polygon = PackedVector2Array(-95, -340, 95, -340, 95, 0, -95, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="Entities/FarDoor"]
+position = Vector2(0, -175)
+shape = SubResource("Shape_door")
+
+[node name="WalkTo" type="Marker2D" parent="Entities/FarDoor"]
+position = Vector2(0, 70)
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(960, 800)
+
+[node name="from_room" type="Marker2D" parent="Spawns"]
+position = Vector2(300, 730)

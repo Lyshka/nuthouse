@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeBook" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/recipe_book.gd" id="1_book"]
+[ext_resource type="Script" path="res://scripts/items/item_recipe.gd" id="2_recipe"]
+[ext_resource type="Resource" path="res://assets/items/flashlight.tres" id="3_flashlight"]
+[ext_resource type="Resource" path="res://assets/items/battery.tres" id="4_battery"]
+[ext_resource type="Resource" path="res://assets/items/flashlight_on.tres" id="5_flashlight_on"]
+
+[sub_resource type="Resource" id="Resource_flashlight"]
+script = ExtResource("2_recipe")
+item_a = ExtResource("3_flashlight")
+item_b = ExtResource("4_battery")
+result = ExtResource("5_flashlight_on")
+text = "Вставляю батарейку… Фонарик загорелся."
+
+[resource]
+script = ExtResource("1_book")
+recipes = Array[ExtResource("2_recipe")]([SubResource("Resource_flashlight")])

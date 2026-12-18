@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/locations/closeup.gd" id="1_closeup"]
+[ext_resource type="Script" path="res://scripts/objects/interactable.gd" id="2_int"]
+[ext_resource type="Resource" path="res://assets/items/battery.tres" id="3_battery"]
+
+[sub_resource type="RectangleShape2D" id="Shape_note"]
+size = Vector2(240, 180)
+
+[sub_resource type="RectangleShape2D" id="Shape_battery"]
+size = Vector2(140, 160)
+
+[sub_resource type="RectangleShape2D" id="Shape_blister"]
+size = Vector2(170, 70)
+
+[node name="NightstandCloseup" type="Node2D"]
+script = ExtResource("1_closeup")
+title = "Ящик тумбочки"
+panel_rect = Rect2(460, 190, 1000, 700)
+
+[node name="Frame" type="Polygon2D" parent="."]
+color = Color(0.3, 0.2, 0.12, 1)
+polygon = PackedVector2Array(460, 190, 1460, 190, 1460, 890, 460, 890)
+
+[node name="Inside" type="Polygon2D" parent="."]
+color = Color(0.12, 0.08, 0.05, 1)
+polygon = PackedVector2Array(520, 250, 1400, 250, 1400, 830, 520, 830)
+
+[node name="Note" type="Area2D" parent="."]
+position = Vector2(760, 700)
+collision_layer = 2
+script = ExtResource("2_int")
+display_name = "Записка"
+examine_text = "«Не забудь выпить таблетки». Почерк мой. Но я этого не писал."
+
+[node name="Visual" type="Polygon2D" parent="Note"]
+rotation = -0.08
+color = Color(0.88, 0.86, 0.78, 1)
+polygon = PackedVector2Array(-120, -170, 120, -170, 120, 0, -120, 0)
+
+[node name="Line1" type="Polygon2D" parent="Note/Visual"]
+color = Color(0.3, 0.3, 0.4, 1)
+polygon = PackedVector2Array(-90, -130, 80, -130, 80, -124, -90, -124)
+
+[node name="Line2" type="Polygon2D" parent="Note/Visual"]
+color = Color(0.3, 0.3, 0.4, 1)
+polygon = PackedVector2Array(-90, -100, 60, -100, 60, -94, -90, -94)
+
+[node name="Shape" type="CollisionShape2D" parent="Note"]
+position = Vector2(0, -88)
+shape = SubResource("Shape_note")
+
+[node name="Battery" type="Area2D" parent="."]
+position = Vector2(1120, 640)
+collision_layer = 2
+script = ExtResource("2_int")
+display_name = "Батарейка"
+pickup_item = ExtResource("3_battery")
+pickup_text = "Батарейка. Вроде бы живая."
+
+[node name="Visual" type="Polygon2D" parent="Battery"]
+color = Color(0.3, 0.55, 0.35, 1)
+polygon = PackedVector2Array(-30, -90, 30, -90, 30, 0, -30, 0)
+
+[node name="Cap" type="Polygon2D" parent="Battery"]
+color = Color(0.7, 0.7, 0.7, 1)
+polygon = PackedVector2Array(-12, -104, 12, -104, 12, -90, -12, -90)
+
+[node name="Shape" type="CollisionShape2D" parent="Battery"]
+position = Vector2(0, -55)
+shape = SubResource("Shape_battery")
+
+[node name="Blister" type="Area2D" parent="."]
+position = Vector2(1080, 790)
+collision_layer = 2
+script = ExtResource("2_int")
+display_name = "Блистер"
+examine_text = "Пустой блистер от таблеток. Когда я успел всё выпить?"
+
+[node name="Visual" type="Polygon2D" parent="Blister"]
+color = Color(0.7, 0.72, 0.75, 1)
+polygon = PackedVector2Array(-80, -50, 80, -50, 80, 0, -80, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="Blister"]
+position = Vector2(0, -25)
+shape = SubResource("Shape_blister")
