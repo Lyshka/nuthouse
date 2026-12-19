@@ -104,7 +104,11 @@ GODOT="/d/steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe"
 
 # Автотест: проходит прототип кликами (должно быть «SMOKE TEST: OK»)
 "$GODOT" --headless --path . res://tests/smoke_test.tscn
+
+# Генерация звуков (синтез, без чужих лицензий; перезаписывает только свои .wav)
+"$GODOT" --headless --path . --script res://tools/sound_generator.gd
 ```
 Автотест (`tests/smoke_test.gd`) дополнять при добавлении новых механик.
 В выводе искать строки `ERROR`, `SCRIPT ERROR`, `Parse Error`, `WARNING`.
 Проверять проект после каждого изменения кода или сцен, до того как просить владельца тестировать.
+Звуки: сначала синтезировать в `tools/sound_generator.gd`; Claude не слышит звук — проверять форму волны картинкой.
