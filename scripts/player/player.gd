@@ -23,6 +23,7 @@ var _anim_time: float = 0.0
 var _walk_blend: float = 0.0
 var _torso_base_y: float = 0.0
 
+@onready var _shadow: Node2D = $Shadow
 @onready var _parts: Node2D = $Parts
 @onready var _torso: Node2D = $Parts/Torso
 @onready var _leg_back: Node2D = $Parts/LegBack
@@ -54,6 +55,28 @@ func walk_to(target: Vector2) -> void:
 		_path_index += 1
 	if not is_walking():
 		arrived.emit.call_deferred()
+
+
+## Уложить героя (например, на кровать): тело горизонтально, голова влево.
+## pos — точка, где будут ступни.
+func lie_down_at(pos: Vector2) -> void:
+	stop()
+	global_position = pos
+	_parts.scale.x = 1.0
+	_parts.rotation = -PI / 2.0
+	# Лежащий герой должен рисоваться поверх кровати, а не за ней. Тень под ногами не нужна.
+	z_index = 1
+	_shadow.visible = false
+
+
+## Встать и сделать шаг к точке standing_pos. Можно ждать через await.
+func get_up(standing_pos: Vector2, seconds: float = 1.4) -> void:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_parts, "rotation", 0.0, seconds)
+	tween.tween_property(self, "global_position", standing_pos, seconds)
+	_shadow.visible = true
+	await tween.finished
+	z_index = 0
 
 
 func stop() -> void:

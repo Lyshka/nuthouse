@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cutscenes/intro_wakeup.gd" id="1_intro"]
+[ext_resource type="Shader" path="res://assets/shaders/eyelids.gdshader" id="2_eyelids"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eyes"]
+shader = ExtResource("2_eyelids")
+shader_parameter/open_amount = 0.0
+shader_parameter/blur_amount = 1.0
+shader_parameter/lid_softness = 0.09
+shader_parameter/lid_color = Color(0.05, 0, 0, 1)
+
+[node name="IntroWakeup" type="CanvasLayer"]
+layer = 15
+script = ExtResource("1_intro")
+voices = PackedStringArray("…ты слышишь?…", "…он не проснётся…", "…мы знаем, что ты не спишь…", "…посмотри на нас…", "…зачем ты прячешься?…", "…мы всегда рядом…", "…всегда…")
+thoughts_asleep = PackedStringArray("Опять этот сон.", "Это просто сон. Надо спать дальше.", "Не слушай. Не отвечай. Это сон.", "…Откуда они знают, что я не сплю?")
+thoughts_awake = PackedStringArray("…Тихо.", "Потолок. Моя комната. Просто моя комната.", "Это был сон. Конечно, сон.", "Надо вставать.")
+
+[node name="Black" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="POVViewport" type="SubViewport" parent="."]
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="POV" type="Node2D" parent="POVViewport"]
+
+[node name="Ceiling" type="Polygon2D" parent="POVViewport/POV"]
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1080, 0, 1080)
+vertex_colors = PackedColorArray(0.16, 0.15, 0.18, 1, 0.2, 0.19, 0.22, 1, 0.3, 0.28, 0.3, 1, 0.24, 0.22, 0.25, 1)
+
+[node name="WallTop" type="Polygon2D" parent="POVViewport/POV"]
+color = Color(0.17, 0.15, 0.19, 1)
+polygon = PackedVector2Array(0, 900, 1920, 860, 1920, 1080, 0, 1080)
+
+[node name="Cornice" type="Polygon2D" parent="POVViewport/POV"]
+color = Color(0.38, 0.35, 0.37, 1)
+polygon = PackedVector2Array(0, 884, 1920, 844, 1920, 862, 0, 902)
+
+[node name="Crack1" type="Line2D" parent="POVViewport/POV"]
+points = PackedVector2Array(260, 120, 340, 210, 330, 300, 430, 380, 470, 520)
+width = 4.0
+default_color = Color(0.08, 0.07, 0.08, 1)
+
+[node name="Crack2" type="Line2D" parent="POVViewport/POV"]
+points = PackedVector2Array(330, 300, 250, 360, 230, 450)
+width = 3.0
+default_color = Color(0.08, 0.07, 0.08, 1)
+
+[node name="Stain" type="Polygon2D" parent="POVViewport/POV"]
+color = Color(0.22, 0.2, 0.15, 0.6)
+polygon = PackedVector2Array(1350, 180, 1450, 150, 1540, 200, 1560, 290, 1480, 340, 1380, 320, 1330, 250)
+
+[node name="LampCord" type="Line2D" parent="POVViewport/POV"]
+points = PackedVector2Array(960, 0, 960, 380)
+width = 5.0
+default_color = Color(0.05, 0.05, 0.05, 1)
+
+[node name="Lampshade" type="Polygon2D" parent="POVViewport/POV"]
+color = Color(0.55, 0.48, 0.36, 1)
+polygon = PackedVector2Array(900, 380, 1020, 380, 1080, 480, 840, 480)
+
+[node name="Bulb" type="Polygon2D" parent="POVViewport/POV"]
+color = Color(0.95, 0.9, 0.7, 1)
+polygon = PackedVector2Array(935, 480, 985, 480, 975, 510, 945, 510)
+
+[node name="Figure" type="Polygon2D" parent="POVViewport/POV"]
+color = Color(0.02, 0.01, 0.03, 0.9)
+polygon = PackedVector2Array(1660, 1080, 1640, 820, 1610, 700, 1620, 600, 1660, 540, 1700, 520, 1745, 540, 1770, 600, 1760, 690, 1790, 820, 1800, 1080)
+
+[node name="View" type="TextureRect" parent="."]
+material = SubResource("ShaderMaterial_eyes")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Voices" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Monologue" type="Label" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 200.0
+offset_top = -250.0
+offset_right = -200.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.93, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SkipHint" type="Label" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -560.0
+offset_top = 30.0
+offset_right = -40.0
+offset_bottom = 70.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.35)
+theme_override_font_sizes/font_size = 24
+text = "нажмите — дальше · Esc / B — пропустить"
+horizontal_alignment = 2

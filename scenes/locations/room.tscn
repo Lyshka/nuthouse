@@ -240,5 +240,11 @@ position = Vector2(0, 70)
 [node name="start" type="Marker2D" parent="Spawns"]
 position = Vector2(960, 820)
 
+[node name="bed_lying" type="Marker2D" parent="Spawns"]
+position = Vector2(580, 612)
+
+[node name="bed" type="Marker2D" parent="Spawns"]
+position = Vector2(780, 780)
+
 [node name="from_corridor" type="Marker2D" parent="Spawns"]
 position = Vector2(1650, 730)

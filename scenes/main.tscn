@@ -5,10 +5,13 @@
 [ext_resource type="PackedScene" path="res://ui/message_box.tscn" id="3_msg"]
 [ext_resource type="PackedScene" path="res://ui/inventory_bar.tscn" id="4_bar"]
 [ext_resource type="PackedScene" path="res://ui/cursor.tscn" id="5_cursor"]
+[ext_resource type="PackedScene" path="res://scenes/cutscenes/intro_wakeup.tscn" id="6_intro"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
 player_scene = ExtResource("2_player")
+intro_scene = ExtResource("6_intro")
+wake_up_text = "Голова гудит. Будто голоса всё ещё где-то рядом… Надо выбираться из комнаты."
 
 [node name="World" type="Node2D" parent="."]
 

@@ -5,8 +5,17 @@ extends Node
 const WORLD_LAYER := 1
 const CLOSEUP_LAYER := 2
 const FADE_TIME := 0.35
+## Флаг: заставка-пробуждение уже показана.
+const INTRO_FLAG := "intro_done"
+## Точки в стартовой комнате: где герой лежит и куда встаёт.
+const BED_LYING_SPAWN := "bed_lying"
+const BED_STANDING_SPAWN := "bed"
 
 @export var player_scene: PackedScene
+## Заставка в начале новой игры (герой просыпается).
+@export var intro_scene: PackedScene
+## Мысль героя, когда он встал с кровати после заставки.
+@export_multiline var wake_up_text: String = ""
 
 var _location: Location = null
 var _player: Player = null
@@ -16,6 +25,8 @@ var _hovered: Interactable = null
 var _pending_target: Interactable = null
 ## Идёт смена локации — ввод игнорируется.
 var _busy: bool = false
+## Идёт заставка — она сама обрабатывает ввод.
+var _cutscene: Node = null
 
 @onready var _world: Node2D = $World
 @onready var _closeup_layer: CanvasLayer = $CloseupLayer
@@ -32,7 +43,10 @@ func _ready() -> void:
 	GameState.closeup_requested.connect(_open_closeup)
 	_closeup_close.pressed.connect(_close_closeup)
 	_fade.color.a = 1.0
-	_change_location(GameState.current_location, GameState.current_spawn)
+	if intro_scene != null and not GameState.has_flag(INTRO_FLAG):
+		_play_intro()
+	else:
+		_change_location(GameState.current_location, GameState.current_spawn)
 
 
 func _process(_delta: float) -> void:
@@ -42,7 +56,7 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _busy:
+	if _busy or _cutscene != null:
 		return
 	if event.is_action_pressed("back"):
 		get_viewport().set_input_as_handled()
@@ -202,7 +216,30 @@ func _on_location_change_requested(location_path: String, spawn_id: String) -> v
 		_change_location(location_path, spawn_id)
 
 
-func _change_location(location_path: String, spawn_id: String) -> void:
+## Заставка-пробуждение (только в новой игре), потом — комната, герой встаёт с кровати.
+func _play_intro() -> void:
+	var intro := intro_scene.instantiate() as IntroCutscene
+	if intro == null:
+		push_error("Main: сцена заставки должна иметь скрипт IntroCutscene")
+		_change_location(GameState.current_location, GameState.current_spawn)
+		return
+	_cutscene = intro
+	_inventory_bar.visible = false
+	add_child(intro)
+	# Заставка начинается с темноты сама — общее затемнение убираем сразу.
+	_fade.color.a = 0.0
+	await intro.play()
+	GameState.set_flag(INTRO_FLAG)
+	_busy = true
+	await _fade_to(1.0)
+	intro.queue_free()
+	_cutscene = null
+	_inventory_bar.visible = true
+	_change_location(GameState.START_LOCATION, BED_STANDING_SPAWN, true)
+
+
+## wake_up — герой сначала лежит на кровати и встаёт (после заставки).
+func _change_location(location_path: String, spawn_id: String, wake_up: bool = false) -> void:
 	var packed := load(location_path) as PackedScene
 	if packed == null:
 		push_error("Main: не удалось загрузить локацию %s" % location_path)
@@ -231,8 +268,14 @@ func _change_location(location_path: String, spawn_id: String) -> void:
 	GameState.current_location = location_path
 	GameState.current_spawn = spawn_id
 	GameState.player_position = _player.position
+	if wake_up:
+		_player.lie_down_at(_location.get_spawn_position(BED_LYING_SPAWN))
 
 	await _fade_to(0.0)
+	if wake_up:
+		await get_tree().create_timer(0.6).timeout
+		await _player.get_up(_location.get_spawn_position(spawn_id))
+		GameState.show_message(wake_up_text)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_busy = false
 

@@ -19,12 +19,24 @@ func _run() -> void:
 
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(_main)
-	await _wait(1.2)
+	await _wait(0.5)
+
+	# 0. Заставка-пробуждение: прокликиваем до конца (нажатия ускоряют текст).
+	_check(_main.get("_cutscene") != null, "в новой игре показывается заставка")
+	var deadline := Time.get_ticks_msec() + 60000
+	while _main.get("_cutscene") != null and Time.get_ticks_msec() < deadline:
+		await _click_screen(Vector2(960, 540))
+		await _wait(0.25)
+	_check(_main.get("_cutscene") == null, "заставка закончилась")
+	_check(game_state.call("has_flag", "intro_done"), "флаг заставки поставлен")
+	await _wait_until(func() -> bool: return not _main.get("_busy"), 8.0)
 
 	var location := _main.get("_location") as Location
 	_check(location != null and location.name == "Room", "стартовая локация — комната")
 	var player := _main.get("_player") as Player
 	_check(player != null, "герой создан")
+	_check(player != null and player.global_position.distance_to(location.get_spawn_position("bed")) < 2.0,
+		"герой встал с кровати")
 
 	# 1. Фонарик на столе: герой подходит и подбирает.
 	await _click_object("Entities/Flashlight")
