@@ -162,7 +162,7 @@ func _animate(delta: float) -> void:
 	# Шаг — когда нога проходит нижнюю точку.
 	var step_sign := signf(sin(_anim_time))
 	if walking and step_sign != _step_sign:
-		Audio.play_sfx(footstep_sound, -4.0, 0.08)
+		Audio.play_sfx(footstep_sound, -8.0, 0.08)
 	_step_sign = step_sign
 	_update_blink(delta)
 

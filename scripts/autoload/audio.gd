@@ -16,6 +16,13 @@ const EXTENSIONS: PackedStringArray = ["ogg", "wav", "mp3"]
 const SFX_POOL_SIZE := 8
 const SILENT_DB := -40.0
 
+## Микс: базовая громкость каждого вида звука в децибелах (0 — как в файле,
+## -6 — примерно вдвое тише, -12 — вчетверо). Подкручивать громкость игры — здесь.
+const MIX_SFX_DB := -9.0
+const MIX_AMBIENCE_DB := -15.0
+const MIX_MUSIC_DB := -8.0
+const MIX_VOICE_DB := -2.0
+
 const BUS_MUSIC := &"Music"
 const BUS_AMBIENCE := &"Ambience"
 const BUS_SFX := &"SFX"
@@ -49,7 +56,7 @@ func play_sfx(sound: String, volume_db: float = 0.0, pitch_variation: float = 0.
 		return
 	var player := _free_sfx_player()
 	player.stream = stream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + MIX_SFX_DB
 	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
 	player.play()
 
@@ -61,7 +68,7 @@ func play_voice(sound: String, volume_db: float = 0.0) -> void:
 		return
 	var player := _make_player(BUS_VOICE)
 	player.stream = stream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + MIX_VOICE_DB
 	player.finished.connect(player.queue_free)
 	player.play()
 
@@ -74,7 +81,7 @@ func play_whisper(sound: String, screen_position: Vector2, volume_db: float = 0.
 	var player := AudioStreamPlayer2D.new()
 	player.bus = BUS_WHISPERS
 	player.stream = stream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + MIX_VOICE_DB
 	player.pitch_scale = randf_range(0.85, 1.05)
 	player.max_distance = 5000.0
 	player.panning_strength = 1.5
@@ -89,7 +96,7 @@ func play_music(sound: String, fade: float = 2.0) -> void:
 	if sound == _music_name:
 		return
 	_music_name = sound
-	_crossfade(_music, "music/" + sound if not sound.is_empty() else "", fade)
+	_crossfade(_music, "music/" + sound if not sound.is_empty() else "", fade, MIX_MUSIC_DB)
 
 
 ## Сменить фоновый звук (гул, ветер, тиканье часов...). Пустое имя — выключить.
@@ -97,7 +104,7 @@ func play_ambience(sound: String, fade: float = 2.0) -> void:
 	if sound == _ambience_name:
 		return
 	_ambience_name = sound
-	_crossfade(_ambience, "ambience/" + sound if not sound.is_empty() else "", fade)
+	_crossfade(_ambience, "ambience/" + sound if not sound.is_empty() else "", fade, MIX_AMBIENCE_DB)
 
 
 ## Громкость канала: 0.0 — тишина, 1.0 — обычная.
@@ -128,7 +135,7 @@ func _free_sfx_player() -> AudioStreamPlayer:
 	return _sfx_players[0]
 
 
-func _crossfade(player: AudioStreamPlayer, path: String, fade: float) -> void:
+func _crossfade(player: AudioStreamPlayer, path: String, fade: float, target_db: float) -> void:
 	var stream: AudioStream = _pick(path) if not path.is_empty() else null
 	var tween := create_tween()
 	if player.playing:
@@ -141,7 +148,7 @@ func _crossfade(player: AudioStreamPlayer, path: String, fade: float) -> void:
 		else:
 			player.stop())
 	if stream != null:
-		tween.tween_property(player, "volume_db", 0.0, fade * 0.5)
+		tween.tween_property(player, "volume_db", target_db, fade * 0.5)
 
 
 ## Случайный вариант звука по пути вида "sfx/footstep" (null — нет такого звука).
