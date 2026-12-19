@@ -22,6 +22,7 @@ GameState="*res://scripts/autoload/game_state.gd"
 Inventory="*res://scripts/autoload/inventory.gd"
 SaveSystem="*res://scripts/autoload/save_system.gd"
 InputManager="*res://scripts/autoload/input_manager.gd"
+Audio="*res://scripts/autoload/audio.gd"
 
 [display]
 

@@ -36,6 +36,7 @@ size = Vector2(200, 350)
 [node name="Room" type="Node2D"]
 script = ExtResource("1_loc")
 location_name = "Моя комната"
+ambience = "room_night"
 
 [node name="Background" type="Node2D" parent="."]
 

@@ -7,57 +7,131 @@ script = ExtResource("1_player")
 
 [node name="Shadow" type="Polygon2D" parent="."]
 color = Color(0, 0, 0, 0.35)
-polygon = PackedVector2Array(-62, 0, -44, -12, 0, -17, 44, -12, 62, 0, 44, 12, 0, 17, -44, 12)
+polygon = PackedVector2Array(-56, 0, -40, -11, 0, -15, 40, -11, 56, 0, 40, 11, 0, 15, -40, 11)
 
 [node name="Parts" type="Node2D" parent="."]
 
 [node name="LegBack" type="Polygon2D" parent="Parts"]
-position = Vector2(-12, -130)
-color = Color(0.13, 0.13, 0.18, 1)
-polygon = PackedVector2Array(-13, 0, 13, 0, 11, 118, 26, 124, 26, 130, -13, 130)
+position = Vector2(-8, -120)
+color = Color(0.17, 0.17, 0.23, 1)
+polygon = PackedVector2Array(-9, 0, 9, 0, 8, 104, -8, 104)
+metadata/outline = true
+
+[node name="Shoe" type="Polygon2D" parent="Parts/LegBack"]
+color = Color(0.1, 0.08, 0.1, 1)
+polygon = PackedVector2Array(-11, 102, 13, 102, 28, 110, 28, 120, -11, 120)
+metadata/outline = true
 
 [node name="LegFront" type="Polygon2D" parent="Parts"]
-position = Vector2(12, -130)
-color = Color(0.18, 0.18, 0.24, 1)
-polygon = PackedVector2Array(-13, 0, 13, 0, 11, 118, 26, 124, 26, 130, -13, 130)
+position = Vector2(8, -120)
+color = Color(0.22, 0.22, 0.29, 1)
+polygon = PackedVector2Array(-9, 0, 9, 0, 8, 104, -8, 104)
+metadata/outline = true
+
+[node name="Shoe" type="Polygon2D" parent="Parts/LegFront"]
+color = Color(0.13, 0.1, 0.12, 1)
+polygon = PackedVector2Array(-11, 102, 13, 102, 28, 110, 28, 120, -11, 120)
+metadata/outline = true
 
 [node name="Torso" type="Polygon2D" parent="Parts"]
-position = Vector2(0, -126)
-color = Color(0.34, 0.4, 0.52, 1)
-polygon = PackedVector2Array(-36, -125, 36, -125, 44, 0, -44, 0)
+position = Vector2(0, -120)
+color = Color(0.55, 0.6, 0.66, 1)
+polygon = PackedVector2Array(-30, 0, 30, 0, 34, -24, 30, -98, 14, -112, -18, -112, -32, -98, -36, -24)
+metadata/outline = true
 
 [node name="ArmBack" type="Polygon2D" parent="Parts/Torso"]
 show_behind_parent = true
-position = Vector2(-26, -112)
-color = Color(0.26, 0.31, 0.41, 1)
-polygon = PackedVector2Array(-11, 0, 11, 0, 9, 96, -9, 96)
+position = Vector2(-10, -100)
+color = Color(0.45, 0.5, 0.56, 1)
+polygon = PackedVector2Array(-8, 0, 8, 0, 7, 60, -7, 60)
+metadata/outline = true
 
 [node name="Hand" type="Polygon2D" parent="Parts/Torso/ArmBack"]
-color = Color(0.8, 0.7, 0.63, 1)
-polygon = PackedVector2Array(-9, 96, 9, 96, 10, 112, 0, 118, -10, 112)
+color = Color(0.8, 0.72, 0.72, 1)
+polygon = PackedVector2Array(-5, 58, 5, 58, 5, 90, 8, 98, 3, 108, -6, 104, -6, 90)
+metadata/outline = true
+
+[node name="Stripe1" type="Polygon2D" parent="Parts/Torso"]
+color = Color(0.4, 0.46, 0.55, 1)
+polygon = PackedVector2Array(-22, -96, -17, -96, -17, -4, -22, -4)
+
+[node name="Stripe2" type="Polygon2D" parent="Parts/Torso"]
+color = Color(0.4, 0.46, 0.55, 1)
+polygon = PackedVector2Array(-6, -96, -1, -96, -1, -4, -6, -4)
+
+[node name="Stripe3" type="Polygon2D" parent="Parts/Torso"]
+color = Color(0.4, 0.46, 0.55, 1)
+polygon = PackedVector2Array(10, -96, 15, -96, 15, -4, 10, -4)
+
+[node name="Stripe4" type="Polygon2D" parent="Parts/Torso"]
+color = Color(0.4, 0.46, 0.55, 1)
+polygon = PackedVector2Array(24, -96, 28, -96, 28, -4, 24, -4)
+
+[node name="Collar" type="Polygon2D" parent="Parts/Torso"]
+color = Color(0.72, 0.76, 0.8, 1)
+polygon = PackedVector2Array(-16, -112, 14, -112, 6, -98, -2, -94, -10, -98)
+
+[node name="Neck" type="Polygon2D" parent="Parts/Torso"]
+color = Color(0.88, 0.8, 0.77, 1)
+polygon = PackedVector2Array(-6, -126, 8, -126, 8, -108, -6, -108)
+metadata/outline = true
 
 [node name="Head" type="Polygon2D" parent="Parts/Torso"]
-position = Vector2(0, -122)
-color = Color(0.93, 0.85, 0.78, 1)
-polygon = PackedVector2Array(-48, -52, -34, -86, 0, -100, 34, -86, 48, -52, 34, -18, 0, -4, -34, -18)
+position = Vector2(4, -120)
+color = Color(0.93, 0.87, 0.83, 1)
+polygon = PackedVector2Array(64, -60, 58, -92, 36, -116, 6, -124, -24, -118, -46, -98, -54, -64, -46, -30, -24, -8, 6, 0, 34, -6, 54, -26)
+metadata/outline = true
 
 [node name="Hair" type="Polygon2D" parent="Parts/Torso/Head"]
-color = Color(0.17, 0.12, 0.1, 1)
-polygon = PackedVector2Array(-52, -50, -42, -92, 0, -108, 42, -94, 54, -62, 30, -80, 0, -86, -30, -76, -40, -40)
+color = Color(0.12, 0.09, 0.11, 1)
+polygon = PackedVector2Array(-58, -56, -60, -98, -40, -126, -6, -138, 30, -134, 56, -118, 70, -92, 56, -98, 60, -80, 44, -96, 30, -84, 32, -104, 10, -98, -6, -108, -14, -86, -30, -80, -36, -56, -48, -36)
+metadata/outline = true
 
-[node name="Eye" type="Polygon2D" parent="Parts/Torso/Head"]
-color = Color(0.08, 0.06, 0.08, 1)
-polygon = PackedVector2Array(18, -58, 24, -64, 30, -58, 24, -50)
+[node name="Ear" type="Polygon2D" parent="Parts/Torso/Head"]
+color = Color(0.85, 0.75, 0.72, 1)
+polygon = PackedVector2Array(-12, -70, -2, -76, 6, -64, 0, -50, -10, -54)
+metadata/outline = true
+
+[node name="Eye" type="Node2D" parent="Parts/Torso/Head"]
+position = Vector2(34, -64)
+
+[node name="EyeBag" type="Polygon2D" parent="Parts/Torso/Head/Eye"]
+color = Color(0.55, 0.42, 0.52, 0.7)
+polygon = PackedVector2Array(-16, 6, -4, 16, 12, 16, 20, 6, 10, 11, -6, 11)
+
+[node name="Sclera" type="Polygon2D" parent="Parts/Torso/Head/Eye"]
+color = Color(0.97, 0.95, 0.92, 1)
+polygon = PackedVector2Array(-14, 0, -9, -10, 2, -13, 13, -8, 16, 0, 10, 8, -2, 10, -10, 7)
+metadata/outline = true
+
+[node name="Pupil" type="Polygon2D" parent="Parts/Torso/Head/Eye"]
+color = Color(0.08, 0.06, 0.1, 1)
+polygon = PackedVector2Array(4, -6, 10, -4, 12, 2, 7, 6, 2, 4, 1, -2)
+
+[node name="Shine" type="Polygon2D" parent="Parts/Torso/Head/Eye"]
+color = Color(1, 1, 1, 1)
+polygon = PackedVector2Array(6, -4, 8, -4, 8, -2, 6, -2)
+
+[node name="Brow" type="Polygon2D" parent="Parts/Torso/Head"]
+color = Color(0.12, 0.09, 0.11, 1)
+polygon = PackedVector2Array(20, -86, 44, -82, 46, -78, 20, -81)
+
+[node name="Nose" type="Polygon2D" parent="Parts/Torso/Head"]
+color = Color(0.9, 0.82, 0.78, 1)
+polygon = PackedVector2Array(62, -60, 72, -46, 60, -42)
+metadata/outline = true
 
 [node name="Mouth" type="Polygon2D" parent="Parts/Torso/Head"]
-color = Color(0.45, 0.25, 0.25, 1)
-polygon = PackedVector2Array(14, -28, 32, -30, 32, -26, 14, -25)
+color = Color(0.4, 0.22, 0.25, 1)
+polygon = PackedVector2Array(40, -24, 54, -26, 54, -22, 40, -21)
 
 [node name="ArmFront" type="Polygon2D" parent="Parts/Torso"]
-position = Vector2(26, -112)
-color = Color(0.38, 0.45, 0.58, 1)
-polygon = PackedVector2Array(-11, 0, 11, 0, 9, 96, -9, 96)
+position = Vector2(10, -100)
+color = Color(0.6, 0.65, 0.71, 1)
+polygon = PackedVector2Array(-8, 0, 8, 0, 7, 60, -7, 60)
+metadata/outline = true
 
 [node name="Hand" type="Polygon2D" parent="Parts/Torso/ArmFront"]
-color = Color(0.93, 0.85, 0.78, 1)
-polygon = PackedVector2Array(-9, 96, 9, 96, 10, 112, 0, 118, -10, 112)
+color = Color(0.93, 0.87, 0.83, 1)
+polygon = PackedVector2Array(-5, 58, 5, 58, 5, 90, 8, 98, 3, 108, -6, 104, -6, 90)
+metadata/outline = true

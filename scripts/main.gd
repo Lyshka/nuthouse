@@ -17,6 +17,11 @@ const BED_STANDING_SPAWN := "bed"
 ## Мысль героя, когда он встал с кровати после заставки.
 @export_multiline var wake_up_text: String = ""
 
+@export_group("Звуки")
+## Открытие и закрытие крупного плана — assets/audio/sfx/<имя>.
+@export var closeup_open_sound: String = "closeup_open"
+@export var closeup_close_sound: String = "closeup_close"
+
 var _location: Location = null
 var _player: Player = null
 var _closeup: Closeup = null
@@ -183,7 +188,7 @@ func _is_over_ui(point: Vector2) -> bool:
 # --- Крупный план ----------------------------------------------------------------
 
 func _open_closeup(scene: PackedScene) -> void:
-	_close_closeup()
+	_close_closeup(false)
 	var instance := scene.instantiate()
 	_closeup = instance as Closeup
 	if _closeup == null:
@@ -191,6 +196,7 @@ func _open_closeup(scene: PackedScene) -> void:
 		instance.queue_free()
 		return
 	_closeup_holder.add_child(_closeup)
+	Audio.play_sfx(closeup_open_sound)
 	_closeup_dim.visible = true
 	_closeup_close.visible = true
 	_cursor.magnet_mask = CLOSEUP_LAYER
@@ -199,9 +205,11 @@ func _open_closeup(scene: PackedScene) -> void:
 		_player.stop()
 
 
-func _close_closeup() -> void:
+func _close_closeup(with_sound: bool = true) -> void:
 	if _closeup == null:
 		return
+	if with_sound:
+		Audio.play_sfx(closeup_close_sound)
 	_closeup.queue_free()
 	_closeup = null
 	_closeup_dim.visible = false
@@ -251,13 +259,15 @@ func _change_location(location_path: String, spawn_id: String, wake_up: bool = f
 	_pending_target = null
 	await _fade_to(1.0)
 
-	_close_closeup()
+	_close_closeup(false)
 	if _location != null:
 		_world.remove_child(_location)
 		_location.queue_free()
 	_hovered = null
 	_location = packed.instantiate() as Location
 	_world.add_child(_location)
+	Audio.play_music(_location.music)
+	Audio.play_ambience(_location.ambience)
 
 	_player = player_scene.instantiate() as Player
 	_player.location = _location

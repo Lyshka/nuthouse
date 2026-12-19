@@ -18,6 +18,18 @@ signal finished
 ## Мысли героя после пробуждения.
 @export var thoughts_awake: PackedStringArray = PackedStringArray()
 
+@export_group("Звуки")
+## Фон в темноте (гул, сердцебиение) — assets/audio/ambience/<имя>.
+@export var ambience_dark: String = "intro_dark"
+## Шёпоты — assets/audio/voice/<имя>/ (папка с вариантами, каждый раз случайный).
+@export var whispers_sound: String = "whispers"
+## Громкий голос «открой глаза» — assets/audio/voice/<имя>.
+@export var wake_call_sound: String = "wake_call"
+## Моргание — assets/audio/sfx/<имя>.
+@export var blink_sound: String = "blink"
+## Звук, когда глаза открылись (вдох, скрип кровати) — assets/audio/sfx/<имя>.
+@export var wake_sound: String = "wake_breath"
+
 @export_group("Темп")
 @export var seconds_per_char_typing: float = 0.035
 @export var seconds_per_char_reading: float = 0.045
@@ -68,6 +80,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Проиграть заставку целиком. Можно ждать через await.
 func play() -> void:
+	Audio.play_ambience(ambience_dark, 3.0)
 	await _wait(1.0)
 	var voice_index := 0
 	for i in thoughts_asleep.size():
@@ -95,17 +108,25 @@ func play() -> void:
 
 
 func _open_eyes() -> void:
+	_play_sfx(wake_sound)
 	await _eyes_to(0.22, 1.0, 1.4)
 	await _wait(0.9)
+	_play_sfx(blink_sound)
 	await _eyes_to(0.0, 1.0, 0.18)
 	# Пока моргал — фигура в углу исчезла.
 	_figure.visible = false
 	await _wait(0.7)
 	await _eyes_to(0.45, 0.6, 0.9)
 	await _wait(0.4)
+	_play_sfx(blink_sound)
 	await _eyes_to(0.12, 0.6, 0.25)
 	await _wait(0.3)
 	await _eyes_to(1.4, 0.0, 2.2)
+
+
+func _play_sfx(sound: String) -> void:
+	if not _skipping:
+		Audio.play_sfx(sound)
 
 
 func _skip() -> void:
@@ -168,6 +189,8 @@ func _spawn_voice(text: String, loud: bool = false) -> void:
 			randf_range(120.0, screen.y * 0.62))
 	label.set_meta("base", base)
 	label.position = base
+	# Шёпот звучит с той стороны экрана, где появилась надпись.
+	Audio.play_whisper(wake_call_sound if loud else whispers_sound, base + label.size / 2.0, 4.0 if loud else 0.0)
 	label.modulate.a = 0.0
 	var tween := label.create_tween()
 	tween.tween_property(label, "modulate:a", 0.85, 0.6)

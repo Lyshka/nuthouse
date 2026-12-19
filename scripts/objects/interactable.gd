@@ -48,6 +48,15 @@ const PICKED_FLAG_PREFIX := "picked:"
 @export_file("*.tscn") var target_location: String = ""
 @export var target_spawn: String = ""
 
+@export_group("Звуки")
+## Имена звуков из assets/audio/sfx/. Пусто — без звука.
+@export var pickup_sound: String = "pickup"
+@export var solve_sound: String = "solve"
+@export var wrong_sound: String = "wrong"
+@export var transition_sound: String = "door_open"
+## Звук при осмотре (например, скрип половицы). Обычно пусто.
+@export var examine_sound: String = ""
+
 @onready var _shape: CollisionShape2D = get_node_or_null("Shape") as CollisionShape2D
 @onready var _walk_to: Marker2D = get_node_or_null("WalkTo") as Marker2D
 
@@ -95,8 +104,10 @@ func interact() -> void:
 	elif closeup_scene != null and is_open():
 		GameState.open_closeup(closeup_scene)
 	elif not target_location.is_empty() and is_open():
+		_play(transition_sound)
 		GameState.change_location(target_location, target_spawn)
 	else:
+		_play(examine_sound)
 		GameState.show_message(get_examine_text())
 
 
@@ -105,6 +116,7 @@ func use_item(item: ItemData) -> void:
 	if required_item != null and not is_solved() and item.id == required_item.id:
 		_solve(item)
 	else:
+		_play(wrong_sound)
 		GameState.show_message(wrong_item_text)
 	Inventory.deselect()
 
@@ -115,7 +127,13 @@ func get_examine_text() -> String:
 	return examine_text
 
 
+func _play(sound: String) -> void:
+	if not sound.is_empty():
+		Audio.play_sfx(sound, 0.0, 0.05)
+
+
 func _pick_up() -> void:
+	_play(pickup_sound)
 	Inventory.add_item(pickup_item)
 	GameState.set_flag(_picked_flag())
 	var text := pickup_text if not pickup_text.is_empty() else "Взято: %s." % pickup_item.display_name
@@ -124,6 +142,7 @@ func _pick_up() -> void:
 
 
 func _solve(item: ItemData) -> void:
+	_play(solve_sound)
 	if consume_required_item:
 		Inventory.remove_item(item.id)
 	GameState.set_flag(solved_flag)

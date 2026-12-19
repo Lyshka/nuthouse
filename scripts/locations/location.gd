@@ -8,6 +8,12 @@ extends Node2D
 
 @export var location_name: String = ""
 
+@export_group("Звук")
+## Музыка локации — assets/audio/music/<имя>. Пусто — без музыки.
+@export var music: String = ""
+## Фоновый звук (гул, тиканье, ветер) — assets/audio/ambience/<имя>.
+@export var ambience: String = ""
+
 @export_group("Глубина")
 ## Линия «далеко» (верх пола): здесь герой самый маленький.
 @export var far_y: float = 670.0

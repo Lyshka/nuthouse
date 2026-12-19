@@ -17,6 +17,11 @@ func _run() -> void:
 	var inventory: Node = Inventory
 	var save_system: Node = SaveSystem
 
+	# Звуковая система находит файлы (один файл и папку с вариантами).
+	_check(not Audio.call("_find_variants", "sfx/pickup").is_empty(), "звук pickup найден")
+	_check(Audio.call("_find_variants", "sfx/footstep").size() >= 2, "варианты шагов найдены")
+	_check(AudioServer.get_bus_index(&"Whispers") >= 0, "канал шёпотов есть")
+
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(_main)
 	await _wait(0.5)

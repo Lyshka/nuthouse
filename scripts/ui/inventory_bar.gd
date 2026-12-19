@@ -78,11 +78,16 @@ func _make_slot(item: ItemData) -> Button:
 func _on_slot_pressed(item: ItemData) -> void:
 	var selected := Inventory.selected
 	if selected == null:
+		Audio.play_sfx("item_select")
 		Inventory.select(item)
 		GameState.show_message(item.description)
 	elif selected == item:
+		Audio.play_sfx("item_deselect")
 		Inventory.deselect()
-	elif not Inventory.try_combine(selected, item):
+	elif Inventory.try_combine(selected, item):
+		Audio.play_sfx("combine")
+	else:
+		Audio.play_sfx("wrong")
 		GameState.show_message("Это не сочетается.")
 		Inventory.deselect()
 

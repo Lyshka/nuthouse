@@ -13,6 +13,15 @@ signal arrived
 @export var walk_speed: float = 420.0
 @export var step_frequency: float = 9.0
 @export var arrive_distance: float = 4.0
+## Звук шага — assets/audio/sfx/<имя> (лучше папка с несколькими вариантами).
+@export var footstep_sound: String = "footstep"
+
+@export_group("Внешний вид")
+## Толщина тёмного контура вокруг частей тела (части с метаданными outline = true).
+@export var outline_width: float = 4.0
+@export var outline_color: Color = Color(0.07, 0.05, 0.08)
+@export var blink_interval_min: float = 2.5
+@export var blink_interval_max: float = 6.0
 
 ## Локация, в которой стоит герой (нужна для масштаба по глубине). Ставит Main.
 var location: Location = null
@@ -22,8 +31,11 @@ var _path_index: int = 0
 var _anim_time: float = 0.0
 var _walk_blend: float = 0.0
 var _torso_base_y: float = 0.0
+var _step_sign: float = 1.0
+var _blink_timer: float = 3.0
 
 @onready var _shadow: Node2D = $Shadow
+@onready var _eye: Node2D = get_node_or_null("Parts/Torso/Head/Eye") as Node2D
 @onready var _parts: Node2D = $Parts
 @onready var _torso: Node2D = $Parts/Torso
 @onready var _leg_back: Node2D = $Parts/LegBack
@@ -34,6 +46,27 @@ var _torso_base_y: float = 0.0
 
 func _ready() -> void:
 	_torso_base_y = _torso.position.y
+	_add_outlines(_parts)
+
+
+## Добавить тёмный контур частям тела (Polygon2D с метаданными outline = true).
+## Когда части станут картинками, контур будет нарисован прямо в них.
+func _add_outlines(node: Node) -> void:
+	for child in node.get_children():
+		_add_outlines(child)
+		var part := child as Polygon2D
+		if part == null or not part.has_meta("outline"):
+			continue
+		var grown := Geometry2D.offset_polygon(part.polygon, outline_width, Geometry2D.JOIN_ROUND)
+		if grown.is_empty():
+			continue
+		var outline := Polygon2D.new()
+		outline.name = "Outline"
+		outline.polygon = grown[0]
+		outline.color = outline_color
+		outline.show_behind_parent = true
+		part.add_child(outline)
+		part.move_child(outline, 0)
 
 
 func is_walking() -> bool:
@@ -126,3 +159,21 @@ func _animate(delta: float) -> void:
 	var bob := absf(sin(_anim_time)) * 8.0 * _walk_blend
 	var breath := sin(_anim_time) * 2.0 * (1.0 - _walk_blend)
 	_torso.position.y = _torso_base_y - bob - breath
+	# Шаг — когда нога проходит нижнюю точку.
+	var step_sign := signf(sin(_anim_time))
+	if walking and step_sign != _step_sign:
+		Audio.play_sfx(footstep_sound, -4.0, 0.08)
+	_step_sign = step_sign
+	_update_blink(delta)
+
+
+func _update_blink(delta: float) -> void:
+	if _eye == null:
+		return
+	_blink_timer -= delta
+	if _blink_timer > 0.0:
+		return
+	_blink_timer = randf_range(blink_interval_min, blink_interval_max)
+	var tween := create_tween()
+	tween.tween_property(_eye, "scale:y", 0.1, 0.06)
+	tween.tween_property(_eye, "scale:y", 1.0, 0.09)
