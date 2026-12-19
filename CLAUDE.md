@@ -109,6 +109,17 @@ GODOT="/d/steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe"
 "$GODOT" --headless --path . --script res://tools/sound_generator.gd
 ```
 Автотест (`tests/smoke_test.gd`) дополнять при добавлении новых механик.
+
+Графика героя и других персонажей:
+```bash
+# Нарезать лист с частями (ровный фон, части отдельно) на PNG с прозрачностью; 0.5 — масштаб
+"$GODOT" --headless --path . --script res://tools/cutout_slicer.gd -- лист.png папка_вывода 0.5
+
+# Посмотреть картинкой (окно Godot): кадры игры в файлы. Витрина героя — tests/hero_preview.tscn
+"$GODOT" --path . --fixed-fps 30 --write-movie папка/f.png --quit-after 50 res://tests/hero_preview.tscn
+```
+- Картинки генерируются через Canva (generate-image), но Canva отдаёт Claude только превью: полный размер владелец скачивает и вставляет в чат. Исходники листов — `docs/art/` (там `.gdignore`, в сборку не попадают).
+- В текстурах персонажей включены мип-карты, у узла Parts `texture_filter` = linear+mipmaps (иначе при уменьшении картинка «зернит»).
 В выводе искать строки `ERROR`, `SCRIPT ERROR`, `Parse Error`, `WARNING`.
 Проверять проект после каждого изменения кода или сцен, до того как просить владельца тестировать.
 Звуки: сначала синтезировать в `tools/sound_generator.gd`; Claude не слышит звук — проверять форму волны картинкой.

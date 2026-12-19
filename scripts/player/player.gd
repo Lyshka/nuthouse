@@ -2,9 +2,10 @@ class_name Player
 extends Node2D
 ## Герой. Ходит по полу локации (поиск пути через NavigationServer2D),
 ## уменьшается, когда уходит вглубь экрана.
-## Анимация — «перекладка»: тело из частей (ноги, торс, руки, голова), которые поворачиваются.
-## Сейчас движения задаются в коде; когда появится настоящий рисунок героя,
-## заменим части на картинки, а движения можно будет перенести в AnimationPlayer.
+## Анимация — «перекладка»: тело из частей-картинок (assets/characters/hero/), которые
+## поворачиваются вокруг суставов: узлы LegBack/LegFront (бедро), Torso, ArmFront (плечо),
+## Head (шея). Дальняя рука нарисована прямо на туловище, поэтому ArmBack скрыт.
+## Движения задаются в коде; позже их можно перенести в AnimationPlayer.
 ## Точка (0, 0) героя — у него под ногами.
 
 ## Герой дошёл до цели (или идти было некуда).
@@ -17,9 +18,7 @@ signal arrived
 @export var footstep_sound: String = "footstep"
 
 @export_group("Внешний вид")
-## Толщина тёмного контура вокруг частей тела (части с метаданными outline = true).
-@export var outline_width: float = 4.0
-@export var outline_color: Color = Color(0.07, 0.05, 0.08)
+## Моргание работает, если в голове есть узел Eye (у нарисованной головы его пока нет).
 @export var blink_interval_min: float = 2.5
 @export var blink_interval_max: float = 6.0
 
@@ -46,27 +45,6 @@ var _blink_timer: float = 3.0
 
 func _ready() -> void:
 	_torso_base_y = _torso.position.y
-	_add_outlines(_parts)
-
-
-## Добавить тёмный контур частям тела (Polygon2D с метаданными outline = true).
-## Когда части станут картинками, контур будет нарисован прямо в них.
-func _add_outlines(node: Node) -> void:
-	for child in node.get_children():
-		_add_outlines(child)
-		var part := child as Polygon2D
-		if part == null or not part.has_meta("outline"):
-			continue
-		var grown := Geometry2D.offset_polygon(part.polygon, outline_width, Geometry2D.JOIN_ROUND)
-		if grown.is_empty():
-			continue
-		var outline := Polygon2D.new()
-		outline.name = "Outline"
-		outline.polygon = grown[0]
-		outline.color = outline_color
-		outline.show_behind_parent = true
-		part.add_child(outline)
-		part.move_child(outline, 0)
 
 
 func is_walking() -> bool:
